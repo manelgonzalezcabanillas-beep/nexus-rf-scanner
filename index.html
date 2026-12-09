@@ -8,7 +8,7 @@
 <link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="NEXUS RF">
-<title>NEXUS RF SCANNER V0.3</title>
+<title>NEXUS RF SCANNER V0.4</title>
 <style>
 :root{color-scheme:dark;--bg:#080d14;--panel:#101a27;--panel2:#142235;--line:#24364b;--blue:#28a9ff;--green:#29d69a;--muted:#91a5ba;--text:#eaf3fb;--amber:#f2bd55;--red:#ff6b78}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -15%,#12304b 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -34,7 +34,7 @@ footer{text-align:center;color:#657b91;font-size:10px;padding:20px 0}
 </style>
 </head>
 <body>
-<header><div class="brand"><div class="logo">⌁</div><div><h1>NEXUS RF SCANNER</h1><div class="sub">PORTABLE RF ANALYSIS · ANDROID</div></div><span class="ver">V0.3</span></div></header>
+<header><div class="brand"><div class="logo">⌁</div><div><h1>NEXUS RF SCANNER</h1><div class="sub">PORTABLE RF ANALYSIS · ANDROID</div></div><span class="ver">V0.4</span></div></header>
 <main>
 <section id="dashboard" class="view active">
  <div class="hero"><h2>Centro de análisis</h2><p>Herramientas de observación inalámbrica disponibles desde este navegador. Los datos se identifican según su origen y sus limitaciones.</p>
@@ -54,9 +54,9 @@ footer{text-align:center;color:#657b91;font-size:10px;padding:20px 0}
 </section>
 <section id="wifi" class="view">
  <div class="hero"><h2>WiFi Analyzer</h2><p>Diagnóstico de conectividad del navegador y, cuando exista soporte, información de tipo de conexión.</p></div>
- <div class="card"><div class="status"><span>Acceso a Internet</span><strong id="wifiOnline">—</strong></div><div class="status"><span>Tipo de conexión</span><strong id="wifiType">No disponible</strong></div><div class="status"><span>Velocidad estimada (API)</span><strong id="wifiSpeed">No disponible</strong></div><div class="status"><span>Modo de ahorro de datos</span><strong id="wifiSave">No disponible</strong></div><div class="status"><span>Redes WiFi cercanas</span><strong>No accesibles desde HTML</strong></div>
- <div class="actions"><button class="primary" onclick="refreshStatus()">Actualizar diagnóstico</button></div></div>
- <div class="notice">El navegador no expone el nombre de la red WiFi, BSSID, canal ni una lista de puntos de acceso cercanos mediante una API web estándar. Para ello hará falta una aplicación Android nativa con permisos del sistema.</div>
+ <div class="card"><div class="status"><span>Acceso a Internet</span><strong id="wifiOnline">—</strong></div><div class="status"><span>Tipo de conexión</span><strong id="wifiType">No disponible</strong></div><div class="status"><span>Estimación de bajada comunicada por el navegador</span><strong id="wifiSpeed">No disponible</strong></div><div class="status"><span>Modo de ahorro de datos</span><strong id="wifiSave">No disponible</strong></div><div class="status"><span>Redes WiFi cercanas</span><strong>No accesibles desde HTML</strong></div>
+ <div class="actions"><button class="primary" onclick="recordWifiSample()">Actualizar y guardar diagnóstico</button></div><p class="small" id="wifiUpdated">Todavía no hay diagnósticos guardados.</p></div><div class="card" style="margin-top:12px"><h3>Historial de conectividad</h3><div id="wifiHistory" class="small">Todavía no hay registros.</div></div>
+ <div class="notice">La estimación de bajada, cuando está disponible, procede de la API de red del navegador; no es una prueba de velocidad. El navegador no expone el nombre de la red WiFi, BSSID, canal ni una lista de puntos de acceso cercanos mediante una API web estándar. Para ello hará falta una aplicación Android nativa con permisos del sistema.</div>
 </section>
 <section id="bluetooth" class="view">
  <div class="hero"><h2>Bluetooth Analyzer</h2><p>Solicitud explícita al navegador para elegir un dispositivo Bluetooth Low Energy (BLE) detectable.</p></div>
@@ -72,14 +72,14 @@ footer{text-align:center;color:#657b91;font-size:10px;padding:20px 0}
 <section id="reports" class="view">
  <div class="hero"><h2>Report Center</h2><p>Crear un informe local con el estado disponible y las limitaciones de medición.</p></div>
  <div class="card"><label class="small" for="reportTitle">Título del informe</label><input id="reportTitle" value="Informe de análisis NEXUS RF SCANNER"><label class="small" for="operator">Observaciones</label><input id="operator" placeholder="Añade notas opcionales"><div class="actions"><button class="primary" onclick="exportHtml()">Descargar HTML</button><button class="green" onclick="shareHtml()">Compartir HTML</button><button class="ghost" onclick="printReport()">Preparar PDF</button></div><p class="small">HTML: se comparte como archivo desde el menú nativo de Android cuando el navegador lo admite. PDF: se abre la impresión de Android/Chrome; elige «Guardar como PDF» y después comparte el archivo desde Descargas o Archivos.</p><div class="notice">La aplicación no simula un PDF: la creación del PDF se realiza mediante el diálogo de impresión del sistema. La opción de compartir HTML usa la función de compartir archivos del navegador cuando está disponible.</div></div>
- <div class="card" style="margin-top:12px"><h3>Compartición</h3><div class="status"><span>Compartir archivos</span><strong id="shareSupport">Comprobando…</strong></div><p class="small" id="shareHelp">Se comprobará si Android/Chrome permite compartir archivos directamente.</p></div><div class="card" style="margin-top:12px"><h3>Historial local</h3><div id="history" class="small">No hay informes exportados en esta sesión.</div></div>
+ <div class="card" style="margin-top:12px"><h3>Compartición</h3><div class="status"><span>Compartir archivos</span><strong id="shareSupport">Comprobando…</strong></div><p class="small" id="shareHelp">Se comprobará si Android/Chrome permite compartir archivos directamente.</p></div><div class="card" style="margin-top:12px"><h3>Historial local</h3><div id="history" class="small">No hay registros guardados.</div><div class="actions"><button class="ghost" onclick="clearLocal()">Borrar historial local</button></div></div><div class="notice">El historial se guarda en este dispositivo y navegador. No se envía a ningún servidor. Si borras los datos del sitio o del navegador, puedes perderlo.</div>
 </section>
 <section id="settings" class="view">
  <div class="hero"><h2>Configuración</h2><p>Preferencias locales de NEXUS RF SCANNER.</p></div>
- <div class="card"><div class="status"><span>Versión</span><strong>0.3 PWA</strong></div><div class="status"><span>Instalación</span><strong id="installStatus">Preparada para HTTPS</strong></div><p class="small">Para instalarla como aplicación, publica esta carpeta en un alojamiento HTTPS. Después utiliza el botón de instalación o el menú de Chrome → Instalar aplicación / Añadir a pantalla principal.</p><div class="status"><span>Idioma</span><strong>Español</strong></div><div class="status"><span>Interfaz</span><strong>Dark Tactical</strong></div><div class="status"><span>Almacenamiento</span><strong>Local en este navegador</strong></div><div class="actions"><button class="ghost" onclick="clearLocal()">Borrar historial local</button></div></div>
+ <div class="card"><div class="status"><span>Versión</span><strong>0.4 PWA</strong></div><div class="status"><span>Almacenamiento local</span><strong id="storageStatus">Comprobando…</strong></div><div class="status"><span>Instalación</span><strong id="installStatus">Preparada para HTTPS</strong></div><p class="small">Para instalarla como aplicación, publica esta carpeta en un alojamiento HTTPS. Después utiliza el botón de instalación o el menú de Chrome → Instalar aplicación / Añadir a pantalla principal.</p><div class="status"><span>Idioma</span><strong>Español</strong></div><div class="status"><span>Interfaz</span><strong>Dark Tactical</strong></div><div class="status"><span>Almacenamiento</span><strong>Local en este navegador</strong></div><div class="actions"><button class="ghost" onclick="clearLocal()">Borrar historial local</button></div></div>
  <div class="notice">Esta V0.1 es un archivo HTML independiente. Para instalarla como PWA completa con icono y funcionamiento offline será necesario añadir manifiesto y Service Worker en una siguiente entrega alojada bajo HTTPS.</div>
 </section>
-<footer>NEXUS RF SCANNER · V0.1 · Recepción pasiva · Datos transparentes</footer>
+<footer>NEXUS RF SCANNER · V0.4 · Recepción pasiva · Datos transparentes</footer>
 </main>
 <nav>
 <button class="active" data-view="dashboard" onclick="showView('dashboard')"><b>⌂</b>Inicio</button>
@@ -90,87 +90,133 @@ footer{text-align:center;color:#657b91;font-size:10px;padding:20px 0}
 </nav>
 <script>
 const $=id=>document.getElementById(id);
-let bleRecord=null, history=[];
-function showView(name){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===name));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===name));if(name==='sdr')drawEmptySpectrum();if(name==='reports')renderHistory();window.scrollTo(0,0)}
+const STORE_KEY='nexus-rf-scanner-v04';
+let bleRecord=null, history=[], wifiHistory=[];
+function loadLocal(){
+ try{
+  const s=JSON.parse(localStorage.getItem(STORE_KEY)||'{}');
+  history=Array.isArray(s.history)?s.history:[];
+  wifiHistory=Array.isArray(s.wifiHistory)?s.wifiHistory:[];
+  bleRecord=s.bleRecord||null;
+ }catch(e){history=[];wifiHistory=[];bleRecord=null}
+}
+function persistLocal(){
+ try{
+  localStorage.setItem(STORE_KEY,JSON.stringify({history:history.slice(0,100),wifiHistory:wifiHistory.slice(0,30),bleRecord}));
+  if($('storageStatus'))$('storageStatus').textContent='Disponible · guardado local';
+ }catch(e){if($('storageStatus'))$('storageStatus').textContent='No disponible o espacio insuficiente'}
+}
+function showView(name){
+ document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===name));
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===name));
+ if(name==='sdr')drawEmptySpectrum();
+ if(name==='reports')renderHistory();
+ if(name==='wifi')renderWifiHistory();
+ window.scrollTo(0,0)
+}
 function refreshShareSupport(){
- const supported=!!(navigator.share && navigator.canShare);
- const el=$('shareSupport'), help=$('shareHelp');
- if(el) el.textContent=supported?'Compartir archivos disponible':'Compartir directo no disponible';
- if(help) help.textContent=supported?'Android/Chrome puede abrir el menú nativo para compartir el informe HTML.':'Se utilizará la descarga como alternativa; el PDF se comparte después de guardarlo.';
+ const supported=!!(navigator.share&&navigator.canShare);
+ if($('shareSupport'))$('shareSupport').textContent=supported?'Compartir archivos disponible':'Compartir directo no disponible';
+ if($('shareHelp'))$('shareHelp').textContent=supported?'Android/Chrome puede abrir el menú nativo para compartir el informe HTML.':'Se utilizará la descarga como alternativa; el PDF se comparte después de guardarlo.'
 }
 function updateInstallState(){
- const installed=window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone===true;
- if(installed && installBtn){installBtn.textContent='Aplicación instalada';installBtn.disabled=true;}
- const status=$('installStatus');
- if(status) status.textContent=installed?'Instalada en el dispositivo':'Disponible desde HTTPS';
+ const installed=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+ if(installed&&installBtn){installBtn.textContent='Aplicación instalada';installBtn.disabled=true}
+ const status=$('installStatus');if(status)status.textContent=installed?'Instalada en el dispositivo':'Disponible desde HTTPS'
+}
+function connectionInfo(){
+ const c=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+ return {online:navigator.onLine?'Con conexión':'Sin conexión',type:c?(c.type||c.effectiveType||'No especificado'):'No disponible',downlink:c&&Number.isFinite(c.downlink)?c.downlink:null,save:c&&typeof c.saveData==='boolean'?(c.saveData?'Activado':'Desactivado'):'No disponible'}
 }
 function refreshStatus(){
- const online=navigator.onLine; $('netMetric').textContent=online?'En línea':'Sin conexión';$('netDetail').textContent=online?'El navegador informa conexión de red':'El navegador informa que no hay conexión';
- $('wifiOnline').textContent=online?'Con conexión':'Sin conexión';
- const c=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
- $('wifiType').textContent=c?(c.type||c.effectiveType||'No especificado'):'No disponible en este navegador';
- $('wifiSpeed').textContent=c&&c.downlink?c.downlink+' Mbps':'No disponible';
- $('wifiSave').textContent=c&&typeof c.saveData==='boolean'?(c.saveData?'Activado':'Desactivado'):'No disponible';
- $('bleMetric').textContent=('bluetooth' in navigator)?'Compatible':'No disponible';$('bleDetail').textContent=('bluetooth' in navigator)?'Web Bluetooth detectado':'El navegador no ofrece Web Bluetooth';
+ const i=connectionInfo(),online=navigator.onLine;
+ $('netMetric').textContent=online?'En línea':'Sin conexión';
+ $('netDetail').textContent=online?'El navegador informa conexión de red':'El navegador informa que no hay conexión';
+ $('wifiOnline').textContent=i.online;$('wifiType').textContent=i.type;
+ $('wifiSpeed').textContent=i.downlink!==null?i.downlink+' Mbps':'No disponible';$('wifiSave').textContent=i.save;
+ $('bleMetric').textContent=('bluetooth' in navigator)?'Compatible':'No disponible';
+ $('bleDetail').textContent=('bluetooth' in navigator)?'Web Bluetooth detectado':'El navegador no ofrece Web Bluetooth';
  $('bleSupport').textContent=('bluetooth' in navigator)?'Disponible':'No disponible';
- $('systemStatus').innerHTML=`<div class="status"><span>Navegador</span><strong>${escapeHtml(navigator.userAgent.slice(0,65))}</strong></div><div class="status"><span>Conectividad</span><strong>${online?'En línea':'Sin conexión'}</strong></div><div class="status"><span>Geolocalización API</span><strong>${navigator.geolocation?'Disponible con permiso':'No disponible'}</strong></div><div class="status"><span>Web Bluetooth</span><strong>${('bluetooth' in navigator)?'Disponible':'No disponible'}</strong></div>`;
+ $('systemStatus').innerHTML=`<div class="status"><span>Navegador</span><strong>${escapeHtml(navigator.userAgent.slice(0,65))}</strong></div><div class="status"><span>Conectividad</span><strong>${escapeHtml(i.online)}</strong></div><div class="status"><span>Tipo informado</span><strong>${escapeHtml(i.type)}</strong></div><div class="status"><span>Web Bluetooth</span><strong>${('bluetooth' in navigator)?'Disponible':'No disponible'}</strong></div><div class="status"><span>Historial local</span><strong>${history.length} registros</strong></div>`;
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function chooseBle(){
- if(!navigator.bluetooth){$('bleMessage').textContent='Web Bluetooth no está disponible. Prueba Chrome actualizado en Android y abre el archivo desde un origen HTTPS.';return}
+ if(!navigator.bluetooth){$('bleMessage').textContent='Web Bluetooth no está disponible. Prueba Chrome actualizado en Android y abre la aplicación desde HTTPS.';return}
  try{
   $('bleMessage').textContent='Abriendo selector de dispositivos…';
   const d=await navigator.bluetooth.requestDevice({acceptAllDevices:true});
   bleRecord={name:d.name||'Nombre no anunciado',id:d.id,at:new Date().toLocaleString('es-ES')};
   $('bleChosen').textContent=bleRecord.name;
-  $('bleLog').textContent=`Dispositivo elegido: ${bleRecord.name} · Identificador asignado por navegador: ${bleRecord.id} · ${bleRecord.at}`;
+  $('bleLog').textContent=`Dispositivo elegido: ${bleRecord.name} · ${bleRecord.at}`;
   $('bleMessage').textContent='Selección registrada. No se ha establecido conexión ni se han leído datos del dispositivo.';
-  saveHistory('Selección BLE',`${bleRecord.name} · ${bleRecord.at}`);
+  saveHistory('Selección BLE',`${bleRecord.name} · ${bleRecord.at}`);persistLocal()
  }catch(e){$('bleMessage').textContent=e.name==='NotFoundError'?'No se seleccionó ningún dispositivo.':('No se pudo completar la selección: '+e.message)}
 }
-function clearBle(){bleRecord=null;$('bleChosen').textContent='Ninguno';$('bleLog').textContent='Registro limpiado.';$('bleMessage').textContent='No hay dispositivo seleccionado.'}
-function drawEmptySpectrum(){const c=$('spectrum');if(!c)return;const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.strokeStyle='#284158';x.lineWidth=1;for(let i=1;i<6;i++){x.beginPath();x.moveTo(0,i*c.height/6);x.lineTo(c.width,i*c.height/6);x.stroke()}for(let i=1;i<10;i++){x.beginPath();x.moveTo(i*c.width/10,0);x.lineTo(i*c.width/10,c.height);x.stroke()}x.fillStyle='#91a5ba';x.font='18px system-ui';x.fillText('SIN MUESTRAS SDR',c.width/2-92,c.height/2)}
-function saveHistory(type,detail){history.unshift({type,detail,at:new Date().toLocaleString('es-ES')});renderHistory()}
-function renderHistory(){$('history').innerHTML=history.length?history.map(h=>`<div class="status"><span>${escapeHtml(h.type)}<br><small>${escapeHtml(h.at)}</small></span><strong>${escapeHtml(h.detail)}</strong></div>`).join(''):'No hay registros en esta sesión.'}
-function reportData(){const c=navigator.connection||navigator.mozConnection||navigator.webkitConnection;return {title:$('reportTitle').value||'Informe NEXUS RF SCANNER',date:new Date().toLocaleString('es-ES'),online:navigator.onLine?'Con conexión':'Sin conexión',connection:c?(c.type||c.effectiveType||'No especificado'):'No disponible',ble:bleRecord?bleRecord.name:'Ningún dispositivo seleccionado',notes:$('operator').value||'Sin observaciones',history:history.slice()}}
-function reportHtml(d){return `<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${escapeHtml(d.title)}</title><style>body{font:15px Arial;max-width:850px;margin:35px auto;padding:0 18px;color:#172536}h1{color:#075b91}table{border-collapse:collapse;width:100%}td,th{padding:10px;border:1px solid #ccd5df;text-align:left}th{background:#eaf2f8}.note{background:#fff5dc;padding:12px;border-left:4px solid #d5a43a}</style><h1>${escapeHtml(d.title)}</h1><p>Generado: ${escapeHtml(d.date)}</p><h2>Resumen</h2><table><tr><th>Indicador</th><th>Resultado</th></tr><tr><td>Conectividad</td><td>${escapeHtml(d.online)}</td></tr><tr><td>Tipo de conexión</td><td>${escapeHtml(d.connection)}</td></tr><tr><td>Dispositivo BLE seleccionado</td><td>${escapeHtml(d.ble)}</td></tr><tr><td>Receptor SDR</td><td>No conectado</td></tr><tr><td>Medición de espectro</td><td>No realizada</td></tr></table><h2>Observaciones</h2><p>${escapeHtml(d.notes)}</p><div class="note"><b>Alcance y limitaciones:</b> Este informe recoge únicamente información expuesta por el navegador y las selecciones del usuario. No representa un barrido completo de radiofrecuencia, no enumera redes WiFi cercanas y no contiene mediciones SDR. Los datos no disponibles no deben interpretarse como ausencia de señales.</div><h2>Registro de actividad</h2>${d.history.length?'<ul>'+d.history.map(h=>`<li>${escapeHtml(h.at)} — ${escapeHtml(h.type)}: ${escapeHtml(h.detail)}</li>`).join('')+'</ul>':'<p>Sin registros.</p>'}<p style="color:#667;font-size:12px">NEXUS RF SCANNER V0.3 · Recepción pasiva</p></html>`}
+function clearBle(){
+ bleRecord=null;$('bleChosen').textContent='Ninguno';$('bleLog').textContent='No hay un dispositivo seleccionado.';
+ $('bleMessage').textContent='Se ha borrado el registro de NEXUS. No se ha desvinculado ningún dispositivo del teléfono.';
+ persistLocal();saveHistory('BLE','Registro local eliminado')
+}
+function recordWifiSample(){
+ refreshStatus();const i=connectionInfo();
+ const s={at:new Date().toLocaleString('es-ES'),online:i.online,type:i.type,downlink:i.downlink,save:i.save};
+ wifiHistory.unshift(s);wifiHistory=wifiHistory.slice(0,30);
+ saveHistory('Diagnóstico WiFi',`${s.online} · ${s.type}${s.downlink!==null?' · '+s.downlink+' Mbps estimados':''}`);
+ persistLocal();renderWifiHistory()
+}
+function renderWifiHistory(){
+ if(!$('wifiHistory'))return;
+ $('wifiHistory').innerHTML=wifiHistory.length?wifiHistory.slice(0,12).map(s=>`<div class="status"><span>${escapeHtml(s.at)}<br><small>${escapeHtml(s.type)}</small></span><strong>${escapeHtml(s.online)}${s.downlink!==null?'<br>'+escapeHtml(String(s.downlink))+' Mbps estimados':''}</strong></div>`).join(''):'Todavía no hay registros.';
+ if($('wifiUpdated'))$('wifiUpdated').textContent=wifiHistory.length?'Último registro: '+wifiHistory[0].at:'Todavía no hay diagnósticos guardados.'
+}
+function drawEmptySpectrum(){
+ const c=$('spectrum');if(!c)return;const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.strokeStyle='#284158';x.lineWidth=1;
+ for(let i=1;i<6;i++){x.beginPath();x.moveTo(0,i*c.height/6);x.lineTo(c.width,i*c.height/6);x.stroke()}
+ for(let i=1;i<10;i++){x.beginPath();x.moveTo(i*c.width/10,0);x.lineTo(i*c.width/10,c.height);x.stroke()}
+ x.fillStyle='#91a5ba';x.font='18px system-ui';x.fillText('SIN MUESTRAS SDR',c.width/2-92,c.height/2)
+}
+function saveHistory(type,detail){
+ history.unshift({type,detail,at:new Date().toLocaleString('es-ES')});history=history.slice(0,100);persistLocal();renderHistory()
+}
+function renderHistory(){
+ if(!$('history'))return;
+ $('history').innerHTML=history.length?history.slice(0,40).map(h=>`<div class="status"><span>${escapeHtml(h.type)}<br><small>${escapeHtml(h.at)}</small></span><strong>${escapeHtml(h.detail)}</strong></div>`).join(''):'No hay registros guardados.'
+}
+function reportData(){
+ const i=connectionInfo();
+ return {title:$('reportTitle').value||'Informe NEXUS RF SCANNER',date:new Date().toLocaleString('es-ES'),online:i.online,connection:i.type,downlink:i.downlink,ble:bleRecord?bleRecord.name:'Ningún dispositivo seleccionado',notes:$('operator').value||'Sin observaciones',history:history.slice(0,40),wifiHistory:wifiHistory.slice(0,20)}
+}
+function reportHtml(d){
+ const rows=d.wifiHistory.length?d.wifiHistory.map(s=>`<tr><td>${escapeHtml(s.at)}</td><td>${escapeHtml(s.online)}</td><td>${escapeHtml(s.type)}</td><td>${s.downlink===null?'No disponible':escapeHtml(String(s.downlink))+' Mbps (estimación)'}</td></tr>`).join(''):'<tr><td colspan="4">No hay diagnósticos guardados</td></tr>';
+ return `<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${escapeHtml(d.title)}</title><style>body{font:15px Arial;max-width:900px;margin:35px auto;padding:0 18px;color:#172536}h1{color:#075b91}table{border-collapse:collapse;width:100%;margin:12px 0 24px}td,th{padding:9px;border:1px solid #ccd5df;text-align:left}th{background:#eaf2f8}.note{background:#fff5dc;padding:12px;border-left:4px solid #d5a43a}</style><h1>${escapeHtml(d.title)}</h1><p>Generado: ${escapeHtml(d.date)}</p><h2>Resumen</h2><table><tr><th>Indicador</th><th>Resultado</th></tr><tr><td>Conectividad</td><td>${escapeHtml(d.online)}</td></tr><tr><td>Tipo de conexión</td><td>${escapeHtml(d.connection)}</td></tr><tr><td>Estimación de bajada del navegador</td><td>${d.downlink===null?'No disponible':escapeHtml(String(d.downlink))+' Mbps (estimación, no test de velocidad)'}</td></tr><tr><td>Dispositivo BLE seleccionado</td><td>${escapeHtml(d.ble)}</td></tr><tr><td>Receptor SDR</td><td>No conectado</td></tr><tr><td>Medición de espectro</td><td>No realizada</td></tr></table><h2>Historial WiFi</h2><table><tr><th>Fecha</th><th>Estado</th><th>Tipo</th><th>Bajada</th></tr>${rows}</table><h2>Observaciones</h2><p>${escapeHtml(d.notes)}</p><div class="note"><b>Alcance y limitaciones:</b> El valor de bajada, cuando está disponible, lo comunica la API de red del navegador y no equivale a una prueba de velocidad. Este informe no enumera redes WiFi cercanas ni contiene mediciones SDR. No se muestran señales ficticias como mediciones reales.</div><h2>Registro de actividad</h2>${d.history.length?'<ul>'+d.history.map(h=>`<li>${escapeHtml(h.at)} — ${escapeHtml(h.type)}: ${escapeHtml(h.detail)}</li>`).join('')+'</ul>':'<p>Sin registros.</p>'}<p style="color:#667;font-size:12px">NEXUS RF SCANNER V0.4 · Datos locales del navegador</p></html>`
+}
 function makeReportFile(){
- const d=reportData();
- const blob=new Blob([reportHtml(d)],{type:'text/html;charset=utf-8'});
- const file=new File([blob],'NEXUS_RF_Informe_'+Date.now()+'.html',{type:'text/html'});
- return {d,blob,file};
+ const d=reportData(),blob=new Blob([reportHtml(d)],{type:'text/html;charset=utf-8'});
+ return {d,blob,file:new File([blob],'NEXUS_RF_Informe_'+Date.now()+'.html',{type:'text/html'})}
 }
-function exportHtml(){
- const {blob}=makeReportFile();
- download(blob,'NEXUS_RF_Informe_'+Date.now()+'.html');
- saveHistory('Informe HTML','Descargado');
-}
+function exportHtml(){const {blob}=makeReportFile();download(blob,'NEXUS_RF_Informe_'+Date.now()+'.html');saveHistory('Informe HTML','Descargado')}
 async function shareHtml(){
  const {file}=makeReportFile();
  try{
-  if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
-   await navigator.share({title:'Informe NEXUS RF SCANNER',text:'Informe de análisis NEXUS RF SCANNER',files:[file]});
-   saveHistory('Informe HTML','Compartido desde Android');
-  }else{
-   download(new Blob([file],{type:'text/html;charset=utf-8'}),file.name);
-   alert('Este navegador no permite compartir archivos directamente. Hemos descargado el HTML; ábrelo desde Descargas y compártelo con la aplicación que prefieras.');
-   saveHistory('Informe HTML','Descargado como alternativa para compartir');
-  }
- }catch(e){
-  if(e.name!=='AbortError') alert('No se pudo abrir el menú de compartir. Puedes utilizar «Descargar HTML» y compartir el archivo desde Descargas.');
- }
+  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({title:'Informe NEXUS RF SCANNER',text:'Informe de análisis NEXUS RF SCANNER',files:[file]});saveHistory('Informe HTML','Compartido desde Android')}
+  else{download(new Blob([file],{type:'text/html;charset=utf-8'}),file.name);alert('Este navegador no permite compartir archivos directamente. Hemos descargado el HTML para compartirlo desde Descargas o Archivos.');saveHistory('Informe HTML','Descargado como alternativa para compartir')}
+ }catch(e){if(e.name!=='AbortError')alert('No se pudo abrir el menú de compartir. Puedes descargar el HTML y compartirlo desde Descargas.')}
 }
 function printReport(){
- const d=reportData();
- const w=window.open('','_blank');
+ const d=reportData(),w=window.open('','_blank');
  if(!w){alert('El navegador ha bloqueado la ventana. Permite ventanas emergentes para preparar el PDF.');return}
- w.document.open();w.document.write(reportHtml(d));w.document.close();
- w.onload=()=>w.print();
- saveHistory('Informe PDF','Preparado para Guardar como PDF');
+ w.document.open();w.document.write(reportHtml(d));w.document.close();w.onload=()=>w.print();saveHistory('Informe PDF','Preparado para Guardar como PDF')
 }
-function download(blob,name){const a=document.createElement('a');const u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500)}
-function clearLocal(){if(confirm('¿Borrar los registros locales de esta sesión?')){history=[];clearBle();renderHistory();alert('Registros de sesión borrados.')}} 
-
+function download(blob,name){const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500)}
+function clearLocal(){
+ if(confirm('¿Borrar todo el historial y los registros guardados localmente en este dispositivo?')){
+  history=[];wifiHistory=[];bleRecord=null;try{localStorage.removeItem(STORE_KEY)}catch(e){}
+  $('bleChosen').textContent='Ninguno';$('bleLog').textContent='No hay un dispositivo seleccionado.';
+  $('bleMessage').textContent='Registros locales borrados. No se ha modificado el Bluetooth del teléfono.';
+  renderHistory();renderWifiHistory();persistLocal();refreshStatus();alert('Historial local borrado.')
+ }
+}
+loadLocal();
 let deferredInstallPrompt = null;
 const installBtn = document.getElementById('installButton');
 window.addEventListener('beforeinstallprompt', event => {
@@ -199,6 +245,6 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
 }
 
-window.addEventListener('online',refreshStatus);window.addEventListener('offline',refreshStatus);window.addEventListener('pageshow',updateInstallState);refreshStatus();refreshShareSupport();updateInstallState();drawEmptySpectrum();
+window.addEventListener('online',()=>{refreshStatus();saveHistory('Conectividad','El navegador informa conexión');});window.addEventListener('offline',()=>{refreshStatus();saveHistory('Conectividad','El navegador informa desconexión');});if(navigator.connection&&navigator.connection.addEventListener)navigator.connection.addEventListener('change',refreshStatus);window.addEventListener('pageshow',updateInstallState);refreshStatus();refreshShareSupport();updateInstallState();drawEmptySpectrum();renderHistory();renderWifiHistory();if(bleRecord){$('bleChosen').textContent=bleRecord.name;$('bleLog').textContent='Última selección: '+bleRecord.name+' · '+bleRecord.at;}if($('storageStatus'))$('storageStatus').textContent='Disponible · guardado local';
 </script>
 </body></html>
