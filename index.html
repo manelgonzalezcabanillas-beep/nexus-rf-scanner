@@ -8,7 +8,7 @@
 <link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="NEXUS RF">
-<title>NEXUS RF SCANNER V0.2</title>
+<title>NEXUS RF SCANNER V0.3</title>
 <style>
 :root{color-scheme:dark;--bg:#080d14;--panel:#101a27;--panel2:#142235;--line:#24364b;--blue:#28a9ff;--green:#29d69a;--muted:#91a5ba;--text:#eaf3fb;--amber:#f2bd55;--red:#ff6b78}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -15%,#12304b 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -34,7 +34,7 @@ footer{text-align:center;color:#657b91;font-size:10px;padding:20px 0}
 </style>
 </head>
 <body>
-<header><div class="brand"><div class="logo">⌁</div><div><h1>NEXUS RF SCANNER</h1><div class="sub">PORTABLE RF ANALYSIS · ANDROID</div></div><span class="ver">V0.2</span></div></header>
+<header><div class="brand"><div class="logo">⌁</div><div><h1>NEXUS RF SCANNER</h1><div class="sub">PORTABLE RF ANALYSIS · ANDROID</div></div><span class="ver">V0.3</span></div></header>
 <main>
 <section id="dashboard" class="view active">
  <div class="hero"><h2>Centro de análisis</h2><p>Herramientas de observación inalámbrica disponibles desde este navegador. Los datos se identifican según su origen y sus limitaciones.</p>
@@ -71,12 +71,12 @@ footer{text-align:center;color:#657b91;font-size:10px;padding:20px 0}
 </section>
 <section id="reports" class="view">
  <div class="hero"><h2>Report Center</h2><p>Crear un informe local con el estado disponible y las limitaciones de medición.</p></div>
- <div class="card"><label class="small" for="reportTitle">Título del informe</label><input id="reportTitle" value="Informe de análisis NEXUS RF SCANNER"><label class="small" for="operator">Observaciones</label><input id="operator" placeholder="Añade notas opcionales"><div class="actions"><button class="primary" onclick="exportHtml()">Exportar informe HTML</button><button class="green" onclick="printReport()">Imprimir / Guardar PDF</button></div><p class="small">Para crear PDF, se abrirá el diálogo de impresión de Android/Chrome. Selecciona «Guardar como PDF» si está disponible.</p></div>
- <div class="card" style="margin-top:12px"><h3>Historial local</h3><div id="history" class="small">No hay informes exportados en esta sesión.</div></div>
+ <div class="card"><label class="small" for="reportTitle">Título del informe</label><input id="reportTitle" value="Informe de análisis NEXUS RF SCANNER"><label class="small" for="operator">Observaciones</label><input id="operator" placeholder="Añade notas opcionales"><div class="actions"><button class="primary" onclick="exportHtml()">Descargar HTML</button><button class="green" onclick="shareHtml()">Compartir HTML</button><button class="ghost" onclick="printReport()">Preparar PDF</button></div><p class="small">HTML: se comparte como archivo desde el menú nativo de Android cuando el navegador lo admite. PDF: se abre la impresión de Android/Chrome; elige «Guardar como PDF» y después comparte el archivo desde Descargas o Archivos.</p><div class="notice">La aplicación no simula un PDF: la creación del PDF se realiza mediante el diálogo de impresión del sistema. La opción de compartir HTML usa la función de compartir archivos del navegador cuando está disponible.</div></div>
+ <div class="card" style="margin-top:12px"><h3>Compartición</h3><div class="status"><span>Compartir archivos</span><strong id="shareSupport">Comprobando…</strong></div><p class="small" id="shareHelp">Se comprobará si Android/Chrome permite compartir archivos directamente.</p></div><div class="card" style="margin-top:12px"><h3>Historial local</h3><div id="history" class="small">No hay informes exportados en esta sesión.</div></div>
 </section>
 <section id="settings" class="view">
  <div class="hero"><h2>Configuración</h2><p>Preferencias locales de NEXUS RF SCANNER.</p></div>
- <div class="card"><div class="status"><span>Versión</span><strong>0.2 PWA</strong></div><div class="status"><span>Instalación</span><strong id="installStatus">Preparada para HTTPS</strong></div><p class="small">Para instalarla como aplicación, publica esta carpeta en un alojamiento HTTPS. Después utiliza el botón de instalación o el menú de Chrome → Instalar aplicación / Añadir a pantalla principal.</p><div class="status"><span>Idioma</span><strong>Español</strong></div><div class="status"><span>Interfaz</span><strong>Dark Tactical</strong></div><div class="status"><span>Almacenamiento</span><strong>Local en este navegador</strong></div><div class="actions"><button class="ghost" onclick="clearLocal()">Borrar historial local</button></div></div>
+ <div class="card"><div class="status"><span>Versión</span><strong>0.3 PWA</strong></div><div class="status"><span>Instalación</span><strong id="installStatus">Preparada para HTTPS</strong></div><p class="small">Para instalarla como aplicación, publica esta carpeta en un alojamiento HTTPS. Después utiliza el botón de instalación o el menú de Chrome → Instalar aplicación / Añadir a pantalla principal.</p><div class="status"><span>Idioma</span><strong>Español</strong></div><div class="status"><span>Interfaz</span><strong>Dark Tactical</strong></div><div class="status"><span>Almacenamiento</span><strong>Local en este navegador</strong></div><div class="actions"><button class="ghost" onclick="clearLocal()">Borrar historial local</button></div></div>
  <div class="notice">Esta V0.1 es un archivo HTML independiente. Para instalarla como PWA completa con icono y funcionamiento offline será necesario añadir manifiesto y Service Worker en una siguiente entrega alojada bajo HTTPS.</div>
 </section>
 <footer>NEXUS RF SCANNER · V0.1 · Recepción pasiva · Datos transparentes</footer>
@@ -92,6 +92,18 @@ footer{text-align:center;color:#657b91;font-size:10px;padding:20px 0}
 const $=id=>document.getElementById(id);
 let bleRecord=null, history=[];
 function showView(name){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===name));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===name));if(name==='sdr')drawEmptySpectrum();if(name==='reports')renderHistory();window.scrollTo(0,0)}
+function refreshShareSupport(){
+ const supported=!!(navigator.share && navigator.canShare);
+ const el=$('shareSupport'), help=$('shareHelp');
+ if(el) el.textContent=supported?'Compartir archivos disponible':'Compartir directo no disponible';
+ if(help) help.textContent=supported?'Android/Chrome puede abrir el menú nativo para compartir el informe HTML.':'Se utilizará la descarga como alternativa; el PDF se comparte después de guardarlo.';
+}
+function updateInstallState(){
+ const installed=window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone===true;
+ if(installed && installBtn){installBtn.textContent='Aplicación instalada';installBtn.disabled=true;}
+ const status=$('installStatus');
+ if(status) status.textContent=installed?'Instalada en el dispositivo':'Disponible desde HTTPS';
+}
 function refreshStatus(){
  const online=navigator.onLine; $('netMetric').textContent=online?'En línea':'Sin conexión';$('netDetail').textContent=online?'El navegador informa conexión de red':'El navegador informa que no hay conexión';
  $('wifiOnline').textContent=online?'Con conexión':'Sin conexión';
@@ -121,9 +133,41 @@ function drawEmptySpectrum(){const c=$('spectrum');if(!c)return;const x=c.getCon
 function saveHistory(type,detail){history.unshift({type,detail,at:new Date().toLocaleString('es-ES')});renderHistory()}
 function renderHistory(){$('history').innerHTML=history.length?history.map(h=>`<div class="status"><span>${escapeHtml(h.type)}<br><small>${escapeHtml(h.at)}</small></span><strong>${escapeHtml(h.detail)}</strong></div>`).join(''):'No hay registros en esta sesión.'}
 function reportData(){const c=navigator.connection||navigator.mozConnection||navigator.webkitConnection;return {title:$('reportTitle').value||'Informe NEXUS RF SCANNER',date:new Date().toLocaleString('es-ES'),online:navigator.onLine?'Con conexión':'Sin conexión',connection:c?(c.type||c.effectiveType||'No especificado'):'No disponible',ble:bleRecord?bleRecord.name:'Ningún dispositivo seleccionado',notes:$('operator').value||'Sin observaciones',history:history.slice()}}
-function reportHtml(d){return `<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${escapeHtml(d.title)}</title><style>body{font:15px Arial;max-width:850px;margin:35px auto;padding:0 18px;color:#172536}h1{color:#075b91}table{border-collapse:collapse;width:100%}td,th{padding:10px;border:1px solid #ccd5df;text-align:left}th{background:#eaf2f8}.note{background:#fff5dc;padding:12px;border-left:4px solid #d5a43a}</style><h1>${escapeHtml(d.title)}</h1><p>Generado: ${escapeHtml(d.date)}</p><h2>Resumen</h2><table><tr><th>Indicador</th><th>Resultado</th></tr><tr><td>Conectividad</td><td>${escapeHtml(d.online)}</td></tr><tr><td>Tipo de conexión</td><td>${escapeHtml(d.connection)}</td></tr><tr><td>Dispositivo BLE seleccionado</td><td>${escapeHtml(d.ble)}</td></tr><tr><td>Receptor SDR</td><td>No conectado</td></tr><tr><td>Medición de espectro</td><td>No realizada</td></tr></table><h2>Observaciones</h2><p>${escapeHtml(d.notes)}</p><div class="note"><b>Alcance y limitaciones:</b> Este informe recoge únicamente información expuesta por el navegador y las selecciones del usuario. No representa un barrido completo de radiofrecuencia, no enumera redes WiFi cercanas y no contiene mediciones SDR. Los datos no disponibles no deben interpretarse como ausencia de señales.</div><h2>Registro de actividad</h2>${d.history.length?'<ul>'+d.history.map(h=>`<li>${escapeHtml(h.at)} — ${escapeHtml(h.type)}: ${escapeHtml(h.detail)}</li>`).join('')+'</ul>':'<p>Sin registros.</p>'}<p style="color:#667;font-size:12px">NEXUS RF SCANNER V0.2 · Recepción pasiva</p></html>`}
-function exportHtml(){const d=reportData();const blob=new Blob([reportHtml(d)],{type:'text/html;charset=utf-8'});download(blob,'NEXUS_RF_Informe_'+Date.now()+'.html');saveHistory('Informe HTML','Exportado')}
-function printReport(){const d=reportData();const w=window.open('','_blank');if(!w){alert('El navegador ha bloqueado la ventana. Permite ventanas emergentes para generar el PDF.');return}w.document.open();w.document.write(reportHtml(d));w.document.close();w.onload=()=>w.print();saveHistory('Informe PDF','Enviado a impresión / Guardar como PDF')}
+function reportHtml(d){return `<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${escapeHtml(d.title)}</title><style>body{font:15px Arial;max-width:850px;margin:35px auto;padding:0 18px;color:#172536}h1{color:#075b91}table{border-collapse:collapse;width:100%}td,th{padding:10px;border:1px solid #ccd5df;text-align:left}th{background:#eaf2f8}.note{background:#fff5dc;padding:12px;border-left:4px solid #d5a43a}</style><h1>${escapeHtml(d.title)}</h1><p>Generado: ${escapeHtml(d.date)}</p><h2>Resumen</h2><table><tr><th>Indicador</th><th>Resultado</th></tr><tr><td>Conectividad</td><td>${escapeHtml(d.online)}</td></tr><tr><td>Tipo de conexión</td><td>${escapeHtml(d.connection)}</td></tr><tr><td>Dispositivo BLE seleccionado</td><td>${escapeHtml(d.ble)}</td></tr><tr><td>Receptor SDR</td><td>No conectado</td></tr><tr><td>Medición de espectro</td><td>No realizada</td></tr></table><h2>Observaciones</h2><p>${escapeHtml(d.notes)}</p><div class="note"><b>Alcance y limitaciones:</b> Este informe recoge únicamente información expuesta por el navegador y las selecciones del usuario. No representa un barrido completo de radiofrecuencia, no enumera redes WiFi cercanas y no contiene mediciones SDR. Los datos no disponibles no deben interpretarse como ausencia de señales.</div><h2>Registro de actividad</h2>${d.history.length?'<ul>'+d.history.map(h=>`<li>${escapeHtml(h.at)} — ${escapeHtml(h.type)}: ${escapeHtml(h.detail)}</li>`).join('')+'</ul>':'<p>Sin registros.</p>'}<p style="color:#667;font-size:12px">NEXUS RF SCANNER V0.3 · Recepción pasiva</p></html>`}
+function makeReportFile(){
+ const d=reportData();
+ const blob=new Blob([reportHtml(d)],{type:'text/html;charset=utf-8'});
+ const file=new File([blob],'NEXUS_RF_Informe_'+Date.now()+'.html',{type:'text/html'});
+ return {d,blob,file};
+}
+function exportHtml(){
+ const {blob}=makeReportFile();
+ download(blob,'NEXUS_RF_Informe_'+Date.now()+'.html');
+ saveHistory('Informe HTML','Descargado');
+}
+async function shareHtml(){
+ const {file}=makeReportFile();
+ try{
+  if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
+   await navigator.share({title:'Informe NEXUS RF SCANNER',text:'Informe de análisis NEXUS RF SCANNER',files:[file]});
+   saveHistory('Informe HTML','Compartido desde Android');
+  }else{
+   download(new Blob([file],{type:'text/html;charset=utf-8'}),file.name);
+   alert('Este navegador no permite compartir archivos directamente. Hemos descargado el HTML; ábrelo desde Descargas y compártelo con la aplicación que prefieras.');
+   saveHistory('Informe HTML','Descargado como alternativa para compartir');
+  }
+ }catch(e){
+  if(e.name!=='AbortError') alert('No se pudo abrir el menú de compartir. Puedes utilizar «Descargar HTML» y compartir el archivo desde Descargas.');
+ }
+}
+function printReport(){
+ const d=reportData();
+ const w=window.open('','_blank');
+ if(!w){alert('El navegador ha bloqueado la ventana. Permite ventanas emergentes para preparar el PDF.');return}
+ w.document.open();w.document.write(reportHtml(d));w.document.close();
+ w.onload=()=>w.print();
+ saveHistory('Informe PDF','Preparado para Guardar como PDF');
+}
 function download(blob,name){const a=document.createElement('a');const u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500)}
 function clearLocal(){if(confirm('¿Borrar los registros locales de esta sesión?')){history=[];clearBle();renderHistory();alert('Registros de sesión borrados.')}} 
 
@@ -155,6 +199,6 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
 }
 
-window.addEventListener('online',refreshStatus);window.addEventListener('offline',refreshStatus);refreshStatus();drawEmptySpectrum();
+window.addEventListener('online',refreshStatus);window.addEventListener('offline',refreshStatus);window.addEventListener('pageshow',updateInstallState);refreshStatus();refreshShareSupport();updateInstallState();drawEmptySpectrum();
 </script>
 </body></html>
